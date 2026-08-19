@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Order Confirmed – ShopHub</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+</head>
+<body>
+<nav class="navbar">
+  <div class="container navbar-inner">
+    <a href="index.html" class="nav-logo"><div class="nav-logo-icon"><i class="fas fa-shopping-bag"></i></div>ShopHub</a>
+    <div class="nav-right">
+      <a href="cart.html" class="nav-btn"><i class="fas fa-shopping-cart"></i><span class="cart-count" id="cartBadge" style="display:none">0</span></a>
+    </div>
+  </div>
+</nav>
+
+<section class="confirm-pg">
+  <div class="container">
+    <div class="confirm-card">
+      <div class="confirm-check"><i class="fas fa-check"></i></div>
+      <h1>Order Confirmed! 🎉</h1>
+      <p>Thank you for shopping with ShopHub. Your order has been placed and a confirmation email is on its way.</p>
+
+      <div class="confirm-info">
+        <div class="confirm-info-row"><span>Order ID</span><span id="confId" style="color:var(--primary);font-weight:700">#SH-000000</span></div>
+        <div class="confirm-info-row"><span>Customer</span><span id="confName">—</span></div>
+        <div class="confirm-info-row"><span>Email</span><span id="confEmail">—</span></div>
+        <div class="confirm-info-row"><span>Status</span><span style="color:var(--green);font-weight:600"><i class="fas fa-circle" style="font-size:.5rem"></i> Pending</span></div>
+        <div class="confirm-info-row"><span>Total</span><span id="confTotal" style="color:var(--primary)">$0.00</span></div>
+      </div>
+
+      <div id="confItems"></div>
+
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <a href="products.html" class="btn btn-primary btn-lg"><i class="fas fa-shopping-bag"></i> Continue Shopping</a>
+        <a href="index.html"    class="btn btn-outline btn-lg"><i class="fas fa-home"></i> Back to Home</a>
+      </div>
+
+      <div style="margin-top:24px;padding-top:20px;border-top:1px solid var(--border)">
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;text-align:center">
+          <div><div style="font-size:1.6rem;margin-bottom:4px">📦</div><div style="font-size:.78rem;font-weight:700">Processing</div><div style="font-size:.72rem;color:var(--gray-lt)">1-2 days</div></div>
+          <div><div style="font-size:1.6rem;margin-bottom:4px">🚚</div><div style="font-size:.78rem;font-weight:700">Shipping</div><div style="font-size:.72rem;color:var(--gray-lt)">3-5 days</div></div>
+          <div><div style="font-size:1.6rem;margin-bottom:4px">✅</div><div style="font-size:.78rem;font-weight:700">Delivered</div><div style="font-size:.72rem;color:var(--gray-lt)">At your door</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer"><div class="container"><div class="footer-bottom" style="border:none;padding-top:0"><span>&copy; 2025 ShopHub.</span></div></div></footer>
+
+<script type="module">
+  import { updateCartBadge } from './js/cart.js';
+  updateCartBadge();
+  const o = JSON.parse(sessionStorage.getItem('lastOrder')||'{}');
+  if (o.id)       document.getElementById('confId').textContent    = '#SH-'+o.id.slice(-6).toUpperCase();
+  if (o.customer) document.getElementById('confName').textContent  = o.customer;
+  if (o.email)    document.getElementById('confEmail').textContent = o.email;
+  if (o.total)    document.getElementById('confTotal').textContent = '$'+Number(o.total).toFixed(2);
+  if (o.items?.length) {
+    document.getElementById('confItems').innerHTML = `
+      <div style="background:var(--light);border-radius:var(--radius);padding:12px;text-align:left;margin-bottom:16px">
+        <div style="font-size:.78rem;font-weight:700;margin-bottom:8px">Items (${o.items.length})</div>
+        ${o.items.map(i=>`
+          <div style="display:flex;justify-content:space-between;font-size:.82rem;padding:4px 0;border-bottom:1px solid var(--border)">
+            <span>${i.title} ×${i.quantity}</span>
+            <span style="font-weight:700">$${(i.price*i.quantity).toFixed(2)}</span>
+          </div>`).join('')}
+      </div>`;
+  }
+</script>
+</body>
+</html>

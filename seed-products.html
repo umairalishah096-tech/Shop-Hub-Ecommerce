@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Seed Products – ShopWave</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Inter, sans-serif; background: #0f172a; color: #fff; display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 2rem; }
+    .card { background: #1e293b; border-radius: 16px; padding: 2.5rem; max-width: 600px; width: 100%; }
+    h1 { font-size: 1.5rem; margin-bottom: .5rem; display: flex; align-items: center; gap: .5rem; }
+    p  { color: #94a3b8; margin-bottom: 1.5rem; font-size: .9rem; }
+    .btn { padding: .75rem 1.75rem; border-radius: 10px; border: none; font-size: 1rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: .5rem; transition: .2s; }
+    .btn-green  { background: #22c55e; color: #fff; }
+    .btn-green:hover { background: #16a34a; }
+    .btn-green:disabled { opacity: .5; cursor: not-allowed; }
+    .log { margin-top: 1.5rem; background: #0f172a; border-radius: 10px; padding: 1rem; max-height: 280px; overflow-y: auto; font-size: .82rem; font-family: monospace; }
+    .log-line { padding: .2rem 0; border-bottom: 1px solid #1e293b; }
+    .log-line.ok   { color: #86efac; }
+    .log-line.err  { color: #fca5a5; }
+    .log-line.info { color: #93c5fd; }
+    .done-msg { margin-top: 1.25rem; background: #14532d; border-radius: 10px; padding: 1rem; color: #86efac; font-weight: 600; text-align: center; display: none; }
+    .done-msg a { color: #4ade80; }
+  </style>
+</head>
+<body>
+<div class="card">
+  <h1>⚡ ShopWave – Product Seeder</h1>
+  <p>This will add 18 sample products with real images to your Firestore database. Run this only once.</p>
+  <button class="btn btn-green" id="seedBtn" onclick="seedProducts()">
+    🌱 Seed Products Now
+  </button>
+  <div class="log" id="log"><div class="log-line info">Ready. Click the button to start seeding...</div></div>
+  <div class="done-msg" id="doneMsg">
+    ✅ All products seeded! <a href="index.html">Go to Homepage →</a>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBm-fj46eARiZcBEzQ4TQxgboyfYKJUXkU",
+  authDomain: "project-29c01.firebaseapp.com",
+  projectId: "project-29c01",
+  storageBucket: "project-29c01.firebasestorage.app",
+  messagingSenderId: "521147568836",
+  appId: "1:521147568836:web:597b06f3b72ab819176f91"
+};
+
+const app = initializeApp(firebaseConfig);
+const db  = getFirestore(app);
+
+const products = [
+  // ── Electronics ───────────────────────────────────────────────
+  {
+    title:       "Apple iPhone 15 Pro",
+    category:    "Electronics",
+    price:       999.99,
+    description: "The most powerful iPhone ever with A17 Pro chip, titanium design, and a 48MP camera system. Features Action Button and USB-C connectivity.",
+    image:       "https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=600&q=80",
+    rating:      4.9
+  },
+  {
+    title:       "Samsung 4K OLED TV 55\"",
+    category:    "Electronics",
+    price:       1299.00,
+    description: "Stunning 4K OLED display with HDR10+ support and smart features. Perfect for gaming and cinema experience at home.",
+    image:       "https://images.unsplash.com/photo-1593784991095-a205069470b6?w=600&q=80",
+    rating:      4.7
+  },
+  {
+    title:       "Sony WH-1000XM5 Headphones",
+    category:    "Electronics",
+    price:       349.99,
+    description: "Industry-leading noise cancellation headphones with 30-hour battery life, multipoint connection, and premium sound quality.",
+    image:       "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&q=80",
+    rating:      4.8
+  },
+  {
+    title:       "MacBook Pro 14-inch M3",
+    category:    "Electronics",
+    price:       1599.00,
+    description: "Supercharged by M3 Pro or M3 Max chip, the new MacBook Pro features an amazing Liquid Retina XDR display and up to 22 hours of battery life.",
+    image:       "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=600&q=80",
+    rating:      4.9
+  },
+  {
+    title:       "Canon EOS R50 Camera",
+    category:    "Electronics",
+    price:       679.00,
+    description: "Compact mirrorless camera with 24.2MP sensor, 4K video, and AI-powered subject detection. Great for beginners and enthusiasts alike.",
+    image:       "https://images.unsplash.com/photo-1502920917128-1aa500764cbd?w=600&q=80",
+    rating:      4.6
+  },
+  {
+    title:       "iPad Pro 12.9-inch",
+    category:    "Electronics",
+    price:       1099.00,
+    description: "The ultimate iPad experience with M2 chip, Liquid Retina XDR display, and Apple Pencil support. Perfect for creativity and productivity.",
+    image:       "https://images.unsplash.com/photo-1585790050230-5dd28404ccb9?w=600&q=80",
+    rating:      4.8
+  },
+
+  // ── Fashion ────────────────────────────────────────────────────
+  {
+    title:       "Nike Air Max 270",
+    category:    "Fashion",
+    price:       129.99,
+    description: "Inspired by two icons of big Air: the Air Max 180 and Air Max 93. The Nike Air Max 270 delivers a soft, cushioned ride all day long.",
+    image:       "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&q=80",
+    rating:      4.7
+  },
+  {
+    title:       "Classic Leather Jacket",
+    category:    "Fashion",
+    price:       199.99,
+    description: "Premium genuine leather jacket with a classic biker style. Durable, stylish and perfect for all seasons. Available in black and brown.",
+    image:       "https://images.unsplash.com/photo-1551028719-00167b16eac5?w=600&q=80",
+    rating:      4.5
+  },
+  {
+    title:       "Ray-Ban Wayfarer Sunglasses",
+    category:    "Fashion",
+    price:       89.99,
+    description: "Iconic Ray-Ban Wayfarer sunglasses with 100% UV protection. Lightweight frame and polarized lenses for clear vision in bright conditions.",
+    image:       "https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=600&q=80",
+    rating:      4.6
+  },
+
+  // ── Home & Living ──────────────────────────────────────────────
+  {
+    title:       "Nespresso Coffee Machine",
+    category:    "Home",
+    price:       149.99,
+    description: "Brew barista-quality coffee at home in seconds. Compatible with all Nespresso Original capsules. Compact design with 19-bar pressure.",
+    image:       "https://images.unsplash.com/photo-1510972527921-ce03766a1cf1?w=600&q=80",
+    rating:      4.7
+  },
+  {
+    title:       "Minimalist Desk Lamp",
+    category:    "Home",
+    price:       49.99,
+    description: "Modern LED desk lamp with adjustable brightness and color temperature. USB charging port built-in, perfect for home office and study.",
+    image:       "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=600&q=80",
+    rating:      4.4
+  },
+  {
+    title:       "Cozy Knit Throw Blanket",
+    category:    "Home",
+    price:       39.99,
+    description: "Ultra-soft chunky knit blanket made from 100% premium acrylic. Machine washable, perfect for sofa, bed or gifting.",
+    image:       "https://images.unsplash.com/photo-1580301762395-21ce84d00bc6?w=600&q=80",
+    rating:      4.5
+  },
+
+  // ── Sports ────────────────────────────────────────────────────
+  {
+    title:       "Yoga Mat Premium",
+    category:    "Sports",
+    price:       34.99,
+    description: "Non-slip, eco-friendly yoga mat with alignment lines. 6mm thick for joint support. Includes carrying strap. Perfect for all yoga styles.",
+    image:       "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=600&q=80",
+    rating:      4.6
+  },
+  {
+    title:       "Adjustable Dumbbell Set",
+    category:    "Sports",
+    price:       299.99,
+    description: "Space-saving adjustable dumbbells that replace 15 sets of weights. Quick-change dial system from 5 to 52.5 lbs. Perfect for home gym.",
+    image:       "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=600&q=80",
+    rating:      4.8
+  },
+  {
+    title:       "Running Shoes Pro",
+    category:    "Sports",
+    price:       119.99,
+    description: "Lightweight performance running shoes with responsive cushioning and breathable mesh upper. Ideal for road running and training.",
+    image:       "https://images.unsplash.com/photo-1491553895911-0055eca6402d?w=600&q=80",
+    rating:      4.7
+  },
+
+  // ── Books ─────────────────────────────────────────────────────
+  {
+    title:       "Atomic Habits",
+    category:    "Books",
+    price:       18.99,
+    description: "James Clear's #1 New York Times bestseller on building good habits and breaking bad ones. Over 15 million copies sold worldwide.",
+    image:       "https://images.unsplash.com/photo-1589829085413-56de8ae18c73?w=600&q=80",
+    rating:      4.9
+  },
+
+  // ── Beauty ───────────────────────────────────────────────────
+  {
+    title:       "Luxury Skincare Set",
+    category:    "Beauty",
+    price:       79.99,
+    description: "Complete 5-piece skincare routine set including cleanser, toner, serum, moisturizer and SPF 50 sunscreen. Suitable for all skin types.",
+    image:       "https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=600&q=80",
+    rating:      4.6
+  },
+  {
+    title:       "Perfume – Bleu de Chanel",
+    category:    "Beauty",
+    price:       124.99,
+    description: "A woody aromatic fragrance for the man who defies convention. Fresh and clean with notes of citrus, woods and warm amber.",
+    image:       "https://images.unsplash.com/photo-1541643600914-78b084683702?w=600&q=80",
+    rating:      4.8
+  }
+];
+
+window.seedProducts = async () => {
+  const btn     = document.getElementById('seedBtn');
+  const logEl   = document.getElementById('log');
+  const doneMsg = document.getElementById('doneMsg');
+
+  btn.disabled    = true;
+  btn.textContent = '⏳ Seeding...';
+  logEl.innerHTML = '';
+
+  function log(msg, type = 'info') {
+    const line = document.createElement('div');
+    line.className = `log-line ${type}`;
+    line.textContent = msg;
+    logEl.appendChild(line);
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+
+  try {
+    // Optional: clear existing products first
+    log('🗑️  Checking existing products...', 'info');
+    const existing = await getDocs(collection(db, 'products'));
+    if (existing.size > 0) {
+      log(`Found ${existing.size} existing products – deleting them first...`, 'info');
+      const delPromises = existing.docs.map(d => deleteDoc(doc(db, 'products', d.id)));
+      await Promise.all(delPromises);
+      log('✓ Old products cleared.', 'ok');
+    }
+
+    log(`\n📦 Adding ${products.length} products...\n`, 'info');
+
+    let count = 0;
+    for (const product of products) {
+      try {
+        const ref = await addDoc(collection(db, 'products'), {
+          ...product,
+          createdAt: serverTimestamp()
+        });
+        count++;
+        log(`✓ [${count}/${products.length}] Added: ${product.title}`, 'ok');
+      } catch (err) {
+        log(`✗ Failed: ${product.title} – ${err.message}`, 'err');
+      }
+    }
+
+    log(`\n🎉 Done! ${count} products added to Firestore.`, 'ok');
+    btn.textContent = '✅ Done!';
+    doneMsg.style.display = 'block';
+
+  } catch (err) {
+    log(`\n❌ Error: ${err.message}`, 'err');
+    log('Make sure Firestore is enabled in test mode in Firebase Console.', 'info');
+    btn.disabled    = false;
+    btn.textContent = '🌱 Try Again';
+  }
+};
+</script>
+</body>
+</html>

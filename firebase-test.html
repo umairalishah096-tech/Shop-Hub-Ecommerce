@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Firebase Connection Test</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Inter, sans-serif; background: #0f172a; color: #e2e8f0; padding: 2rem; }
+    h1  { font-size: 1.4rem; margin-bottom: 1.5rem; color: #fff; }
+    .card { background: #1e293b; border-radius: 12px; padding: 1.5rem; margin-bottom: 1rem; }
+    .step { display: flex; align-items: center; gap: .75rem; padding: .6rem 0; border-bottom: 1px solid #334155; font-size: .9rem; }
+    .step:last-child { border: none; }
+    .icon { font-size: 1.1rem; width: 24px; text-align: center; }
+    .pending  { color: #94a3b8; }
+    .ok       { color: #86efac; }
+    .fail     { color: #fca5a5; }
+    .btn { padding: .75rem 1.5rem; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; font-size: .95rem; margin-right: .75rem; margin-top: 1rem; }
+    .btn-blue  { background: #3b82f6; color: #fff; }
+    .btn-green { background: #22c55e; color: #fff; }
+    .btn-red   { background: #ef4444; color: #fff; }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .log { font-family: monospace; font-size: .82rem; background: #0f172a; border-radius: 8px; padding: 1rem; max-height: 250px; overflow-y: auto; margin-top: 1rem; }
+    .log p { padding: .2rem 0; }
+    .log .ok   { color: #86efac; }
+    .log .fail { color: #fca5a5; }
+    .log .info { color: #93c5fd; }
+    .rule-box { background: #0f172a; border-radius: 8px; padding: 1rem; font-family: monospace; font-size: .82rem; color: #86efac; margin-top: .75rem; white-space: pre; }
+  </style>
+</head>
+<body>
+  <h1>⚡ ShopWave – Firebase Diagnostics</h1>
+
+  <!-- Status Steps -->
+  <div class="card">
+    <div class="step" id="s1"><span class="icon pending">⏳</span><span>Firebase App Initialize</span></div>
+    <div class="step" id="s2"><span class="icon pending">⏳</span><span>Firestore Connect</span></div>
+    <div class="step" id="s3"><span class="icon pending">⏳</span><span>Read products collection</span></div>
+    <div class="step" id="s4"><span class="icon pending">⏳</span><span>Write test document</span></div>
+  </div>
+
+  <!-- Actions -->
+  <div class="card">
+    <div style="margin-bottom:.75rem;font-weight:600">Actions</div>
+    <button class="btn btn-blue"  id="testBtn"  onclick="runTest()">🔍 Run Diagnostics</button>
+    <button class="btn btn-green" id="seedBtn"  onclick="seedNow()" disabled>🌱 Seed 18 Products</button>
+    <button class="btn btn-red"   id="clearBtn" onclick="clearProducts()" disabled>🗑️ Clear All Products</button>
+    <div class="log" id="log"><p class="info">Click "Run Diagnostics" to start...</p></div>
+  </div>
+
+  <!-- Firestore Rules Help -->
+  <div class="card">
+    <div style="font-weight:600;margin-bottom:.5rem">⚠️ If you see PERMISSION DENIED errors:</div>
+    <div style="font-size:.85rem;color:#94a3b8;margin-bottom:.5rem">Go to Firebase Console → Firestore → Rules → Replace with:</div>
+    <div class="rule-box">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if true;
+    }
+  }
+}</div>
+    <div style="font-size:.8rem;color:#f59e0b;margin-top:.5rem">⚠️ Test mode only – change before production!</div>
+  </div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getFirestore, collection, addDoc, getDocs,
+  deleteDoc, doc, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const config = {
+  apiKey: "AIzaSyBm-fj46eARiZcBEzQ4TQxgboyfYKJUXkU",
+  authDomain: "project-29c01.firebaseapp.com",
+  projectId: "project-29c01",
+  storageBucket: "project-29c01.firebasestorage.app",
+  messagingSenderId: "521147568836",
+  appId: "1:521147568836:web:597b06f3b72ab819176f91"
+};
+
+let app, db;
+
+function setStep(id, status, text) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const icons = { ok: '✅', fail: '❌', pending: '⏳', run: '🔄' };
+  el.innerHTML = `<span class="icon">${icons[status]}</span><span>${text}</span>`;
+}
+
+function log(msg, type = 'info') {
+  const el = document.getElementById('log');
+  const p  = document.createElement('p');
+  p.className = type;
+  p.textContent = msg;
+  el.appendChild(p);
+  el.scrollTop = el.scrollHeight;
+}
+
+const PRODUCTS = [
+  { title: "Apple iPhone 15 Pro",      category: "Electronics", price: 999.99,  description: "The most powerful iPhone with A17 Pro chip, titanium design, and 48MP camera system.", image: "https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=600&q=80", rating: 4.9 },
+  { title: "Samsung 4K OLED TV 55\"",  category: "Electronics", price: 1299.00, description: "Stunning 4K OLED display with HDR10+ and smart features. Perfect for gaming and cinema.", image: "https://images.unsplash.com/photo-1593784991095-a205069470b6?w=600&q=80", rating: 4.7 },
+  { title: "Sony WH-1000XM5",          category: "Electronics", price: 349.99,  description: "Industry-leading noise cancelling headphones with 30-hour battery life and premium sound.", image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&q=80", rating: 4.8 },
+  { title: "MacBook Pro 14-inch M3",   category: "Electronics", price: 1599.00, description: "Supercharged by M3 chip with Liquid Retina XDR display and up to 22 hours battery.", image: "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=600&q=80", rating: 4.9 },
+  { title: "Canon EOS R50 Camera",     category: "Electronics", price: 679.00,  description: "Compact mirrorless camera with 24.2MP, 4K video and AI-powered subject detection.", image: "https://images.unsplash.com/photo-1502920917128-1aa500764cbd?w=600&q=80", rating: 4.6 },
+  { title: "iPad Pro 12.9-inch",       category: "Electronics", price: 1099.00, description: "M2 chip, Liquid Retina XDR display with Apple Pencil support for creativity.", image: "https://images.unsplash.com/photo-1585790050230-5dd28404ccb9?w=600&q=80", rating: 4.8 },
+  { title: "Nike Air Max 270",         category: "Fashion",     price: 129.99,  description: "Inspired by classic Air icons, delivers a soft cushioned ride all day long.", image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&q=80", rating: 4.7 },
+  { title: "Classic Leather Jacket",   category: "Fashion",     price: 199.99,  description: "Premium genuine leather jacket with classic biker style. Durable and stylish.", image: "https://images.unsplash.com/photo-1551028719-00167b16eac5?w=600&q=80", rating: 4.5 },
+  { title: "Ray-Ban Wayfarer",         category: "Fashion",     price: 89.99,   description: "Iconic sunglasses with 100% UV protection and polarized lenses for clear vision.", image: "https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=600&q=80", rating: 4.6 },
+  { title: "Nespresso Coffee Machine", category: "Home",        price: 149.99,  description: "Brew barista-quality coffee at home in seconds. Compact design with 19-bar pressure.", image: "https://images.unsplash.com/photo-1510972527921-ce03766a1cf1?w=600&q=80", rating: 4.7 },
+  { title: "Minimalist Desk Lamp",     category: "Home",        price: 49.99,   description: "Modern LED lamp with adjustable brightness, color temperature and USB charging port.", image: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=600&q=80", rating: 4.4 },
+  { title: "Cozy Knit Blanket",        category: "Home",        price: 39.99,   description: "Ultra-soft chunky knit blanket from 100% premium acrylic. Machine washable.", image: "https://images.unsplash.com/photo-1580301762395-21ce84d00bc6?w=600&q=80", rating: 4.5 },
+  { title: "Premium Yoga Mat",         category: "Sports",      price: 34.99,   description: "Non-slip eco-friendly yoga mat with alignment lines. 6mm thick for joint support.", image: "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=600&q=80", rating: 4.6 },
+  { title: "Adjustable Dumbbell Set",  category: "Sports",      price: 299.99,  description: "Space-saving adjustable dumbbells from 5 to 52.5 lbs. Quick-change dial system.", image: "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=600&q=80", rating: 4.8 },
+  { title: "Pro Running Shoes",        category: "Sports",      price: 119.99,  description: "Lightweight running shoes with responsive cushioning and breathable mesh upper.", image: "https://images.unsplash.com/photo-1491553895911-0055eca6402d?w=600&q=80", rating: 4.7 },
+  { title: "Atomic Habits – Book",     category: "Books",       price: 18.99,   description: "#1 NYT bestseller by James Clear on building good habits. 15M+ copies sold.", image: "https://images.unsplash.com/photo-1589829085413-56de8ae18c73?w=600&q=80", rating: 4.9 },
+  { title: "Luxury Skincare Set",      category: "Beauty",      price: 79.99,   description: "Complete 5-piece skincare routine: cleanser, toner, serum, moisturizer and SPF50.", image: "https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=600&q=80", rating: 4.6 },
+  { title: "Bleu de Chanel Perfume",   category: "Beauty",      price: 124.99,  description: "Woody aromatic fragrance with citrus, woods and warm amber notes. 100ml.", image: "https://images.unsplash.com/photo-1541643600914-78b084683702?w=600&q=80", rating: 4.8 }
+];
+
+window.runTest = async () => {
+  const testBtn  = document.getElementById('testBtn');
+  const seedBtn  = document.getElementById('seedBtn');
+  const clearBtn = document.getElementById('clearBtn');
+  testBtn.disabled = true;
+  document.getElementById('log').innerHTML = '';
+
+  // Step 1 – Init app
+  setStep('s1', 'run', 'Initializing Firebase...');
+  try {
+    app = initializeApp(config);
+    setStep('s1', 'ok', 'Firebase App Initialized ✓');
+    log('✓ Firebase app initialized', 'ok');
+  } catch (e) {
+    setStep('s1', 'fail', 'Firebase Init Failed: ' + e.message);
+    log('✗ ' + e.message, 'fail');
+    testBtn.disabled = false;
+    return;
+  }
+
+  // Step 2 – Get Firestore
+  setStep('s2', 'run', 'Connecting to Firestore...');
+  try {
+    db = getFirestore(app);
+    setStep('s2', 'ok', 'Firestore Connected ✓');
+    log('✓ Firestore instance created', 'ok');
+  } catch (e) {
+    setStep('s2', 'fail', 'Firestore Failed: ' + e.message);
+    log('✗ ' + e.message, 'fail');
+    testBtn.disabled = false;
+    return;
+  }
+
+  // Step 3 – Read products
+  setStep('s3', 'run', 'Reading products collection...');
+  try {
+    const snap = await getDocs(collection(db, 'products'));
+    setStep('s3', 'ok', `Read OK – ${snap.size} products found ✓`);
+    log(`✓ products collection readable – ${snap.size} docs`, 'ok');
+    if (snap.size === 0) {
+      log('⚠️  No products yet! Click "Seed 18 Products" below.', 'info');
+    }
+    seedBtn.disabled  = false;
+    clearBtn.disabled = snap.size === 0;
+  } catch (e) {
+    setStep('s3', 'fail', 'Read Failed – ' + e.message);
+    log('✗ READ ERROR: ' + e.message, 'fail');
+    if (e.message.includes('permission') || e.message.includes('PERMISSION')) {
+      log('→ Fix: Set Firestore rules to allow read/write (see box below)', 'info');
+    }
+    testBtn.disabled = false;
+    return;
+  }
+
+  // Step 4 – Write test
+  setStep('s4', 'run', 'Testing write permission...');
+  try {
+    const ref = await addDoc(collection(db, '_test'), { t: Date.now() });
+    await deleteDoc(doc(db, '_test', ref.id));
+    setStep('s4', 'ok', 'Write Permission OK ✓');
+    log('✓ Write + delete test passed', 'ok');
+  } catch (e) {
+    setStep('s4', 'fail', 'Write Denied – ' + e.message);
+    log('✗ WRITE ERROR: ' + e.message, 'fail');
+    log('→ Fix Firestore rules (see box below)', 'info');
+  }
+
+  log('\n✅ Diagnostics complete!', 'ok');
+  testBtn.disabled = false;
+};
+
+window.seedNow = async () => {
+  const seedBtn = document.getElementById('seedBtn');
+  seedBtn.disabled = true;
+  seedBtn.textContent = '⏳ Seeding...';
+  document.getElementById('log').innerHTML = '';
+  log(`Adding ${PRODUCTS.length} products...`, 'info');
+
+  // Clear existing
+  try {
+    const existing = await getDocs(collection(db, 'products'));
+    if (existing.size > 0) {
+      log(`Removing ${existing.size} old products...`, 'info');
+      await Promise.all(existing.docs.map(d => deleteDoc(doc(db, 'products', d.id))));
+      log('✓ Old products cleared', 'ok');
+    }
+  } catch (e) {
+    log('Could not clear old products: ' + e.message, 'fail');
+  }
+
+  let count = 0;
+  for (const p of PRODUCTS) {
+    try {
+      await addDoc(collection(db, 'products'), { ...p, createdAt: serverTimestamp() });
+      count++;
+      log(`✓ [${count}/${PRODUCTS.length}] ${p.title}`, 'ok');
+    } catch (e) {
+      log(`✗ Failed: ${p.title} – ${e.message}`, 'fail');
+    }
+  }
+
+  log(`\n🎉 Done! ${count} products added.`, 'ok');
+  seedBtn.textContent = '✅ Seeded!';
+
+  setTimeout(() => {
+    if (confirm(`${count} products added! Go to homepage now?`)) {
+      window.location.href = 'index.html';
+    }
+  }, 500);
+};
+
+window.clearProducts = async () => {
+  if (!confirm('Delete ALL products from Firestore?')) return;
+  const clearBtn = document.getElementById('clearBtn');
+  clearBtn.disabled = true;
+  try {
+    const snap = await getDocs(collection(db, 'products'));
+    await Promise.all(snap.docs.map(d => deleteDoc(doc(db, 'products', d.id))));
+    log(`✓ Deleted ${snap.size} products`, 'ok');
+    clearBtn.textContent = '✅ Cleared';
+  } catch (e) {
+    log('✗ Clear failed: ' + e.message, 'fail');
+    clearBtn.disabled = false;
+  }
+};
+
+// Auto-run on load
+window.addEventListener('load', () => window.runTest());
+</script>
+</body>
+</html>

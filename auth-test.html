@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Auth Test – ShopWave</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Inter, sans-serif; background: #0f172a; color: #e2e8f0; padding: 2rem; }
+    h1  { font-size: 1.4rem; margin-bottom: 1.5rem; color: #fff; }
+    .card { background: #1e293b; border-radius: 12px; padding: 1.5rem; margin-bottom: 1rem; }
+    .card h2 { font-size: 1rem; font-weight: 700; margin-bottom: 1rem; color: #fff; }
+    input {
+      width: 100%; padding: .65rem .9rem; border: 1.5px solid #334155;
+      border-radius: 8px; font-size: .9rem; outline: none; background: #0f172a;
+      color: #e2e8f0; margin-bottom: .75rem;
+    }
+    input:focus { border-color: #3b82f6; }
+    .btn { padding: .65rem 1.25rem; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; font-size: .9rem; margin-right: .5rem; }
+    .btn-blue  { background: #3b82f6; color: #fff; }
+    .btn-green { background: #22c55e; color: #fff; }
+    .btn-red   { background: #ef4444; color: #fff; }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .log { font-family: monospace; font-size: .82rem; background: #0f172a; border-radius: 8px; padding: 1rem; max-height: 200px; overflow-y: auto; margin-top: 1rem; }
+    .log p { padding: .15rem 0; }
+    .ok   { color: #86efac; }
+    .fail { color: #fca5a5; }
+    .info { color: #93c5fd; }
+    .warn { color: #fde68a; }
+    .step { display: flex; align-items: center; gap: .75rem; padding: .5rem 0; border-bottom: 1px solid #334155; font-size: .88rem; }
+    .step:last-child { border: none; }
+  </style>
+</head>
+<body>
+  <h1>🔐 ShopWave – Auth Diagnostics</h1>
+
+  <!-- Status Checks -->
+  <div class="card">
+    <h2>Status Checks</h2>
+    <div class="step" id="s1"><span>⏳</span><span>Firebase App Init</span></div>
+    <div class="step" id="s2"><span>⏳</span><span>Auth Service Ready</span></div>
+    <div class="step" id="s3"><span>⏳</span><span>Email/Password Provider Enabled</span></div>
+    <div class="step" id="s4"><span>⏳</span><span>Current Auth State</span></div>
+    <button class="btn btn-blue" onclick="runChecks()">🔍 Run Checks</button>
+    <div class="log" id="checkLog"><p class="info">Click Run Checks...</p></div>
+  </div>
+
+  <!-- Quick Signup Test -->
+  <div class="card">
+    <h2>Quick Signup Test</h2>
+    <input type="email"    id="testEmail"    placeholder="test@example.com" value="umairalishah096@gmail.com" />
+    <input type="password" id="testPassword" placeholder="password (min 6 chars)" value="123456" />
+    <button class="btn btn-green" id="signupTestBtn" onclick="testSignup()">Test Signup</button>
+    <button class="btn btn-blue"  id="loginTestBtn"  onclick="testLogin()">Test Login</button>
+    <button class="btn btn-red"   id="logoutTestBtn" onclick="testLogout()">Logout</button>
+    <div class="log" id="authLog"><p class="info">Enter email + password, then click Test...</p></div>
+  </div>
+
+  <!-- Firebase Console Links -->
+  <div class="card">
+    <h2>🔗 Quick Links – Firebase Console</h2>
+    <div style="display:flex;flex-direction:column;gap:.5rem;font-size:.88rem">
+      <a href="https://console.firebase.google.com/project/project-29c01/authentication/providers"
+         target="_blank" style="color:#60a5fa">
+        → Enable Email/Password Authentication
+      </a>
+      <a href="https://console.firebase.google.com/project/project-29c01/firestore/rules"
+         target="_blank" style="color:#60a5fa">
+        → Set Firestore Rules (allow read/write)
+      </a>
+      <a href="https://console.firebase.google.com/project/project-29c01/authentication/users"
+         target="_blank" style="color:#60a5fa">
+        → View Registered Users
+      </a>
+    </div>
+    <div style="margin-top:1rem;background:#0f172a;border-radius:8px;padding:1rem;font-family:monospace;font-size:.8rem;color:#86efac">
+      <div style="color:#94a3b8;margin-bottom:.5rem">// Firestore Rules – paste in Firebase Console:</div>
+      rules_version = '2';<br>
+      service cloud.firestore {"{"}}<br>
+      &nbsp;&nbsp;match /databases/{"{"}database{"}"}/documents {"{"}}<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;match /{"{"}document=**{"}"} {"{"}}<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;allow read, write: if true;<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;{"}"}<br>
+      &nbsp;&nbsp;{"}"}<br>
+      {"}"}
+    </div>
+  </div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getAuth,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signOut,
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const config = {
+  apiKey: "AIzaSyBm-fj46eARiZcBEzQ4TQxgboyfYKJUXkU",
+  authDomain: "project-29c01.firebaseapp.com",
+  projectId: "project-29c01",
+  storageBucket: "project-29c01.firebasestorage.app",
+  messagingSenderId: "521147568836",
+  appId: "1:521147568836:web:597b06f3b72ab819176f91"
+};
+
+let app, auth, db;
+
+function setStep(id, icon, text, cls) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.innerHTML = `<span>${icon}</span><span class="${cls}">${text}</span>`;
+}
+
+function log(logId, msg, type = 'info') {
+  const el = document.getElementById(logId);
+  const p  = document.createElement('p');
+  p.className = type;
+  p.textContent = new Date().toLocaleTimeString() + '  ' + msg;
+  el.appendChild(p);
+  el.scrollTop = el.scrollHeight;
+}
+
+window.runChecks = async () => {
+  document.getElementById('checkLog').innerHTML = '';
+
+  // Step 1
+  try {
+    app  = initializeApp(config, 'test-' + Date.now());
+    setStep('s1', '✅', 'Firebase App Initialized', 'ok');
+    log('checkLog', 'Firebase app OK', 'ok');
+  } catch (e) {
+    setStep('s1', '❌', 'Init Failed: ' + e.message, 'fail');
+    log('checkLog', 'Init error: ' + e.message, 'fail');
+    return;
+  }
+
+  // Step 2
+  try {
+    auth = getAuth(app);
+    db   = getFirestore(app);
+    setStep('s2', '✅', 'Auth & Firestore services ready', 'ok');
+    log('checkLog', 'Auth service ready', 'ok');
+  } catch (e) {
+    setStep('s2', '❌', 'Service error: ' + e.message, 'fail');
+    return;
+  }
+
+  // Step 3 – Test if auth works by trying a dummy signup
+  setStep('s3', '🔄', 'Testing Email/Password provider...', 'info');
+  log('checkLog', 'Testing auth provider...', 'info');
+  try {
+    // Try creating with a clearly invalid email to get a specific error
+    await createUserWithEmailAndPassword(auth, 'x', 'x');
+  } catch (e) {
+    if (e.code === 'auth/invalid-email' || e.code === 'auth/weak-password' ||
+        e.code === 'auth/email-already-in-use' || e.code === 'auth/missing-password') {
+      // These errors mean auth IS enabled and working
+      setStep('s3', '✅', 'Email/Password Auth is ENABLED ✓', 'ok');
+      log('checkLog', 'Auth provider enabled (got expected error: ' + e.code + ')', 'ok');
+    } else if (e.code === 'auth/operation-not-allowed') {
+      setStep('s3', '❌', 'Email/Password Auth is DISABLED! Enable it in Firebase Console.', 'fail');
+      log('checkLog', 'ERROR: Email/Password sign-in is NOT enabled in Firebase Console!', 'fail');
+      log('checkLog', '→ Go to Firebase Console → Authentication → Sign-in method → Email/Password → Enable', 'warn');
+    } else if (e.code === 'auth/configuration-not-found') {
+      setStep('s3', '❌', 'Auth not configured. Enable Authentication in Firebase Console.', 'fail');
+      log('checkLog', 'Auth not configured: ' + e.code, 'fail');
+    } else {
+      setStep('s3', '⚠️', 'Unexpected error: ' + e.code, 'warn');
+      log('checkLog', 'Unexpected: ' + e.code + ' – ' + e.message, 'warn');
+    }
+  }
+
+  // Step 4 – Auth state
+  onAuthStateChanged(auth, (user) => {
+    if (user) {
+      setStep('s4', '✅', 'Logged in as: ' + user.email, 'ok');
+      log('checkLog', 'Current user: ' + user.email, 'ok');
+    } else {
+      setStep('s4', 'ℹ️', 'Not logged in (normal)', 'info');
+      log('checkLog', 'No user logged in', 'info');
+    }
+  });
+
+  log('checkLog', '✅ Diagnostics complete!', 'ok');
+};
+
+window.testSignup = async () => {
+  const email    = document.getElementById('testEmail').value.trim();
+  const password = document.getElementById('testPassword').value;
+  const logEl    = 'authLog';
+
+  document.getElementById(logEl).innerHTML = '';
+  log(logEl, `Attempting signup: ${email}`, 'info');
+
+  if (!auth) {
+    log(logEl, 'Run checks first!', 'fail'); return;
+  }
+
+  try {
+    const cred = await createUserWithEmailAndPassword(auth, email, password);
+    log(logEl, '✅ SIGNUP SUCCESS! UID: ' + cred.user.uid, 'ok');
+    log(logEl, 'Email: ' + cred.user.email, 'ok');
+
+    // Try to write to Firestore
+    try {
+      await setDoc(doc(db, 'users', cred.user.uid), {
+        name: 'Umair Ali Shah', email, role: 'customer', createdAt: serverTimestamp()
+      });
+      log(logEl, '✅ Firestore write OK', 'ok');
+    } catch (fe) {
+      log(logEl, '⚠️ Firestore write failed: ' + fe.message, 'warn');
+    }
+
+    log(logEl, '→ Now go to: signup.html or login.html', 'info');
+  } catch (err) {
+    log(logEl, '❌ SIGNUP FAILED', 'fail');
+    log(logEl, 'Code: ' + err.code, 'fail');
+    log(logEl, 'Message: ' + err.message, 'fail');
+
+    if (err.code === 'auth/operation-not-allowed') {
+      log(logEl, '→ FIX: Enable Email/Password in Firebase Console → Authentication → Sign-in method', 'warn');
+    } else if (err.code === 'auth/email-already-in-use') {
+      log(logEl, '→ This email already has an account. Try Login instead.', 'warn');
+    } else if (err.code === 'auth/weak-password') {
+      log(logEl, '→ Password too short. Use 6+ characters.', 'warn');
+    }
+  }
+};
+
+window.testLogin = async () => {
+  const email    = document.getElementById('testEmail').value.trim();
+  const password = document.getElementById('testPassword').value;
+  const logEl    = 'authLog';
+
+  document.getElementById(logEl).innerHTML = '';
+  log(logEl, `Attempting login: ${email}`, 'info');
+
+  if (!auth) { log(logEl, 'Run checks first!', 'fail'); return; }
+
+  try {
+    const cred = await signInWithEmailAndPassword(auth, email, password);
+    log(logEl, '✅ LOGIN SUCCESS! UID: ' + cred.user.uid, 'ok');
+    log(logEl, '→ You can now access admin panel', 'info');
+    setTimeout(() => {
+      if (confirm('Login successful! Go to Admin Panel?')) {
+        window.location.href = 'admin/index.html';
+      }
+    }, 500);
+  } catch (err) {
+    log(logEl, '❌ LOGIN FAILED: ' + err.code, 'fail');
+    log(logEl, err.message, 'fail');
+  }
+};
+
+window.testLogout = async () => {
+  if (!auth) return;
+  await signOut(auth);
+  log('authLog', '✅ Logged out', 'ok');
+};
+
+// Auto-run on load
+window.addEventListener('load', () => setTimeout(runChecks, 500));
+</script>
+</body>
+</html>

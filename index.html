@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>ShopHub – Discover the Best Products for You</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+<!-- ══ NAVBAR ══════════════════════════════════════════ -->
+<nav class="navbar">
+  <div class="container navbar-inner">
+
+    <a href="index.html" class="nav-logo">
+      <div class="nav-logo-icon"><i class="fas fa-shopping-bag"></i></div>
+      ShopHub
+    </a>
+
+    <div class="nav-categories" onclick="location.href='products.html'">
+      <i class="fas fa-bars"></i> All Categories <i class="fas fa-chevron-down" style="font-size:.65rem"></i>
+    </div>
+
+    <div class="nav-search-wrap">
+      <input type="text" id="navSearch" placeholder="Search for products..."/>
+      <button class="nav-search-btn" onclick="doNavSearch()"><i class="fas fa-search"></i></button>
+    </div>
+
+    <div class="nav-right">
+      <a href="#" class="nav-btn">
+        <i class="far fa-heart"></i>
+        <span class="nav-btn-label">Wishlist</span>
+      </a>
+      <a href="cart.html" class="nav-btn">
+        <i class="fas fa-shopping-cart"></i>
+        <span class="nav-btn-label">Cart</span>
+        <span class="cart-count" id="cartBadge" style="display:none">0</span>
+      </a>
+      <div id="authNav">
+        <a href="login.html" class="nav-btn">
+          <i class="far fa-user"></i>
+          <span class="nav-btn-label">Login</span>
+        </a>
+      </div>
+    </div>
+
+    <button class="hamburger" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="index.html"><i class="fas fa-home"></i> Home</a>
+    <a href="products.html"><i class="fas fa-box"></i> Products</a>
+    <a href="cart.html"><i class="fas fa-shopping-cart"></i> Cart</a>
+    <a href="login.html" id="mobileAuthLink"><i class="far fa-user"></i> Login</a>
+  </div>
+</nav>
+
+<!-- ══ MAIN LAYOUT ═════════════════════════════════════ -->
+<div class="container">
+  <div class="home-wrap">
+
+    <!-- ── LEFT SIDEBAR ── -->
+    <aside class="left-sidebar">
+      <div class="sidebar-cat-title">
+        <i class="fas fa-th-large"></i> All Categories
+      </div>
+      <a href="products.html" class="sidebar-cat-link active">
+        <i class="fas fa-border-all"></i> All Categories
+      </a>
+      <a href="products.html?cat=Electronics" class="sidebar-cat-link">
+        <i class="fas fa-laptop"></i> Electronics
+      </a>
+      <a href="products.html?cat=Fashion" class="sidebar-cat-link">
+        <i class="fas fa-tshirt"></i> Fashion
+      </a>
+      <a href="products.html?cat=Home" class="sidebar-cat-link">
+        <i class="fas fa-home"></i> Home &amp; Kitchen
+      </a>
+      <a href="products.html?cat=Beauty" class="sidebar-cat-link">
+        <i class="fas fa-spa"></i> Beauty &amp; Health
+      </a>
+      <a href="products.html?cat=Sports" class="sidebar-cat-link">
+        <i class="fas fa-running"></i> Sports &amp; Outdoors
+      </a>
+      <a href="products.html?cat=Books" class="sidebar-cat-link">
+        <i class="fas fa-book"></i> Books &amp; Stationery
+      </a>
+      <a href="products.html?cat=Toys" class="sidebar-cat-link">
+        <i class="fas fa-baby"></i> Toys &amp; Baby
+      </a>
+      <a href="products.html?cat=Automotive" class="sidebar-cat-link">
+        <i class="fas fa-car"></i> Automotive
+      </a>
+      <a href="products.html?cat=Grocery" class="sidebar-cat-link">
+        <i class="fas fa-shopping-basket"></i> Grocery
+      </a>
+      <a href="products.html?cat=Pets" class="sidebar-cat-link">
+        <i class="fas fa-paw"></i> Pet Supplies
+      </a>
+
+      <!-- Special Offer -->
+      <div class="sidebar-promo">
+        <div class="sidebar-promo-emoji">🎁</div>
+        <div class="sidebar-promo-title">Special Offer!</div>
+        <p class="sidebar-promo-text">Get up to 40% off on your first order.</p>
+        <a href="products.html" class="sidebar-promo-btn">Shop Now <i class="fas fa-arrow-right"></i></a>
+      </div>
+    </aside>
+
+    <!-- ── MAIN CONTENT ── -->
+    <div class="main-content">
+
+      <!-- HERO — rendered dynamically by main.js from Firestore -->
+      <div class="hero-banner" id="heroBanner">
+        <!-- Left: Text Content -->
+        <div class="hero-content">
+          <div class="hero-eyebrow" id="heroEyebrow">New Collection</div>
+          <h1 class="hero-title" id="heroTitle">Discover the Best<br>Products for You</h1>
+          <p class="hero-desc" id="heroSubtitle">Premium quality, best prices &amp; exclusive offers on all products.</p>
+          <a href="products.html" class="hero-shop-btn" id="heroBtn">
+            Shop Now <i class="fas fa-arrow-right"></i>
+          </a>
+          <div class="hero-dots">
+            <div class="hero-dot active"></div>
+            <div class="hero-dot"></div>
+            <div class="hero-dot"></div>
+          </div>
+        </div>
+
+        <!-- Right: Products on Podiums -->
+        <div class="hero-products">
+          <!-- Product 1 – left tall -->
+          <div class="hero-prod-item hero-prod-tall">
+            <img id="heroImg1"
+                 src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=220&q=90"
+                 alt="Wireless Headphones" class="hero-prod-img"
+                 onerror="this.src='https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=220&q=80'" />
+            <div class="hero-podium hero-podium-tall"></div>
+          </div>
+          <!-- Product 2 – center short (front) -->
+          <div class="hero-prod-item hero-prod-short">
+            <img id="heroImg2"
+                 src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=160&q=90"
+                 alt="Smart Watch" class="hero-prod-img"
+                 onerror="this.src='https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=160&q=80'" />
+            <div class="hero-podium hero-podium-short"></div>
+          </div>
+          <!-- Product 3 – right mid -->
+          <div class="hero-prod-item hero-prod-mid">
+            <img id="heroImg3"
+                 src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=220&q=90"
+                 alt="Sport Sneakers" class="hero-prod-img hero-prod-img-shoe"
+                 onerror="this.src='https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=220&q=80'" />
+            <div class="hero-podium hero-podium-mid"></div>
+          </div>
+        </div>
+
+        <!-- Badge -->
+        <div class="hero-badge" id="heroBadge">
+          <span class="hero-badge-top" id="heroBadgeTop" style="font-size:.58rem;opacity:.88;text-transform:uppercase;letter-spacing:.04em">UP TO</span>
+          <span class="hero-badge-pct" id="heroBadgePct">40%</span>
+          <span class="hero-badge-text" id="heroBadgeBot">OFF</span>
+        </div>
+      </div>
+
+      <!-- FEATURE STRIP -->
+      <div class="feature-strip">
+        <div class="feature-item">
+          <div class="feature-ico"><i class="fas fa-truck"></i></div>
+          <div class="feature-txt"><strong>Free Shipping</strong><span>On orders over $50</span></div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-ico"><i class="fas fa-shield-alt"></i></div>
+          <div class="feature-txt"><strong>Secure Payment</strong><span>100% secure &amp; trusted</span></div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-ico"><i class="fas fa-headset"></i></div>
+          <div class="feature-txt"><strong>24/7 Support</strong><span>We're here to help</span></div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-ico"><i class="fas fa-medal"></i></div>
+          <div class="feature-txt"><strong>Best Quality</strong><span>Guaranteed products</span></div>
+        </div>
+      </div>
+
+      <!-- FLASH DEALS -->
+      <div class="sec-hdr">
+        <div class="sec-hdr-left">
+          <h2>Flash Deals</h2>
+          <i class="fas fa-bolt sec-hdr-icon"></i>
+        </div>
+        <a href="products.html" class="view-all-link">View All <i class="fas fa-arrow-right"></i></a>
+      </div>
+      <div id="flashDeals" class="p-grid" style="margin-bottom:24px">
+        <div class="loading-state" style="grid-column:1/-1"><div class="spinner"></div></div>
+      </div>
+
+      <!-- SHOP BY CATEGORY -->
+      <div class="sec-hdr">
+        <div class="sec-hdr-left"><h2>Shop by Category</h2></div>
+        <a href="products.html" class="view-all-link">View All <i class="fas fa-arrow-right"></i></a>
+      </div>
+      <div class="cat-quick-grid">
+        <div class="cat-q-card" onclick="location.href='products.html?cat=Electronics'">
+          <div class="cat-q-icon">📱</div><div class="cat-q-name">Electronics</div>
+        </div>
+        <div class="cat-q-card" onclick="location.href='products.html?cat=Fashion'">
+          <div class="cat-q-icon">👗</div><div class="cat-q-name">Fashion</div>
+        </div>
+        <div class="cat-q-card" onclick="location.href='products.html?cat=Home'">
+          <div class="cat-q-icon">🏠</div><div class="cat-q-name">Home</div>
+        </div>
+        <div class="cat-q-card" onclick="location.href='products.html?cat=Beauty'">
+          <div class="cat-q-icon">💄</div><div class="cat-q-name">Beauty</div>
+        </div>
+        <div class="cat-q-card" onclick="location.href='products.html?cat=Sports'">
+          <div class="cat-q-icon">⚽</div><div class="cat-q-name">Sports</div>
+        </div>
+        <div class="cat-q-card" onclick="location.href='products.html?cat=Books'">
+          <div class="cat-q-icon">📚</div><div class="cat-q-name">Books</div>
+        </div>
+      </div>
+
+      <!-- NEW ARRIVALS -->
+      <div class="sec-hdr">
+        <div class="sec-hdr-left">
+          <h2>New Arrivals</h2><i class="fas fa-star sec-hdr-icon"></i>
+        </div>
+        <a href="products.html" class="view-all-link">View All <i class="fas fa-arrow-right"></i></a>
+      </div>
+      <div id="newArrivals" class="p-grid" style="margin-bottom:24px">
+        <div class="loading-state" style="grid-column:1/-1"><div class="spinner"></div></div>
+      </div>
+
+      <!-- PROMO STRIP -->
+      <div style="background:linear-gradient(110deg,#ff6b2b,#e55a1c);border-radius:14px;padding:22px 28px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:24px">
+        <div>
+          <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.75);margin-bottom:4px">Limited Time</div>
+          <div style="font-size:1.15rem;font-weight:800;color:#fff;margin-bottom:3px">🔥 Flash Sale — Up to 60% Off!</div>
+          <div style="font-size:.82rem;color:rgba(255,255,255,.85)">Hurry up! Deals end soon.</div>
+        </div>
+        <a href="products.html" style="background:#fff;color:var(--primary);padding:10px 20px;border-radius:8px;font-weight:700;font-size:.85rem;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;flex-shrink:0">
+          <i class="fas fa-tags"></i> Grab Deals
+        </a>
+      </div>
+
+      <!-- BEST SELLERS -->
+      <div class="sec-hdr">
+        <div class="sec-hdr-left"><h2>Best Sellers</h2></div>
+        <a href="products.html" class="view-all-link">View All <i class="fas fa-arrow-right"></i></a>
+      </div>
+      <div id="bestSellers" class="p-grid" style="margin-bottom:24px">
+        <div class="loading-state" style="grid-column:1/-1"><div class="spinner"></div></div>
+      </div>
+
+    </div><!-- /main-content -->
+  </div><!-- /home-wrap -->
+</div><!-- /container -->
+
+<!-- ══ FOOTER ══════════════════════════════════════════ -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand-row">
+          <div class="footer-brand-ico"><i class="fas fa-shopping-bag"></i></div>
+          ShopHub
+        </div>
+        <p class="footer-desc">Your one-stop shop for the best products at unbeatable prices. Shop with confidence.</p>
+        <div class="footer-socials">
+          <a href="#"><i class="fab fa-facebook-f"></i></a>
+          <a href="#"><i class="fab fa-instagram"></i></a>
+          <a href="#"><i class="fab fa-twitter"></i></a>
+          <a href="#"><i class="fab fa-youtube"></i></a>
+        </div>
+      </div>
+      <div>
+        <div class="footer-title">Quick Links</div>
+        <ul class="footer-links">
+          <li><a href="products.html">All Products</a></li>
+          <li><a href="products.html?cat=Electronics">Electronics</a></li>
+          <li><a href="products.html?cat=Fashion">Fashion</a></li>
+          <li><a href="products.html?cat=Home">Home &amp; Kitchen</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">Account</div>
+        <ul class="footer-links">
+          <li><a href="login.html">Login</a></li>
+          <li><a href="signup.html">Sign Up</a></li>
+          <li><a href="cart.html">My Cart</a></li>
+          <li><a href="admin/index.html">Admin Panel</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">Support</div>
+        <ul class="footer-links">
+          <li><a href="#">Help Center</a></li>
+          <li><a href="#">Returns</a></li>
+          <li><a href="#">Shipping Info</a></li>
+          <li><a href="#">Contact Us</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; 2025 ShopHub. All rights reserved.</span>
+      <span>Powered by Firebase ⚡</span>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="js/main.js"></script>
+<script>
+  document.getElementById('hamburger').addEventListener('click',()=>{
+    document.getElementById('mobileMenu').classList.toggle('open');
+  });
+  document.querySelectorAll('.sidebar-cat-link').forEach(a=>{
+    a.addEventListener('click',()=>{
+      document.querySelectorAll('.sidebar-cat-link').forEach(x=>x.classList.remove('active'));
+      a.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Products – ShopHub</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+</head>
+<body>
+<nav class="navbar">
+  <div class="container navbar-inner">
+    <a href="index.html" class="nav-logo"><div class="nav-logo-icon"><i class="fas fa-shopping-bag"></i></div>ShopHub</a>
+    <div class="nav-categories" onclick="location.href='products.html'"><i class="fas fa-bars"></i> All Categories <i class="fas fa-chevron-down" style="font-size:.65rem"></i></div>
+    <div class="nav-search-wrap">
+      <input type="text" id="navSearch" placeholder="Search for products..."/>
+      <button class="nav-search-btn" onclick="doNavSearch()"><i class="fas fa-search"></i></button>
+    </div>
+    <div class="nav-right">
+      <a href="cart.html" class="nav-btn"><i class="fas fa-shopping-cart"></i><span class="nav-btn-label">Cart</span><span class="cart-count" id="cartBadge" style="display:none">0</span></a>
+      <div id="authNav"><a href="login.html" class="nav-btn"><i class="far fa-user"></i><span class="nav-btn-label">Login</span></a></div>
+    </div>
+    <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+  </div>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="index.html">Home</a><a href="products.html">Products</a>
+    <a href="cart.html">Cart</a><a href="login.html">Login</a>
+  </div>
+</nav>
+
+<div class="page-hero">
+  <div class="container">
+    <div class="breadcrumb"><a href="index.html">Home</a><i class="fas fa-chevron-right" style="font-size:.6rem"></i><span id="pgTitle">All Products</span></div>
+    <h1 id="pgHeading">All Products</h1>
+  </div>
+</div>
+
+<div class="container">
+  <div class="products-page-wrap">
+
+    <!-- Filter Sidebar -->
+    <aside class="filter-panel">
+      <div class="fp-header">
+        <span><i class="fas fa-sliders-h"></i> Filters</span>
+        <button onclick="clearFilters()">Clear All</button>
+      </div>
+      <div class="fp-section">
+        <div class="fp-title">Category</div>
+        <div id="categoryFilters">
+          <label class="fp-option"><input type="radio" name="cat" value="" checked onchange="applyFilters()"> All Categories</label>
+        </div>
+      </div>
+      <div class="fp-section">
+        <div class="fp-title">Price Range</div>
+        <label class="fp-option"><input type="radio" name="price" value="" checked onchange="applyFilters()"> All Prices</label>
+        <label class="fp-option"><input type="radio" name="price" value="0-25" onchange="applyFilters()"> Under $25</label>
+        <label class="fp-option"><input type="radio" name="price" value="25-50" onchange="applyFilters()"> $25 – $50</label>
+        <label class="fp-option"><input type="radio" name="price" value="50-100" onchange="applyFilters()"> $50 – $100</label>
+        <label class="fp-option"><input type="radio" name="price" value="100-9999" onchange="applyFilters()"> Over $100</label>
+      </div>
+      <div class="fp-section">
+        <div class="fp-title">Rating</div>
+        <label class="fp-option"><input type="radio" name="rating" value="" checked onchange="applyFilters()"> All Ratings</label>
+        <label class="fp-option"><input type="radio" name="rating" value="4" onchange="applyFilters()"> ★★★★ &amp; up</label>
+        <label class="fp-option"><input type="radio" name="rating" value="3" onchange="applyFilters()"> ★★★ &amp; up</label>
+      </div>
+    </aside>
+
+    <!-- Products Area -->
+    <div class="products-area">
+      <div class="sort-bar">
+        <span class="sort-bar-left" id="resultsCount">Loading...</span>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-size:.78rem;color:var(--gray);font-weight:600">Sort:</span>
+          <select id="sortSelect" onchange="applyFilters()">
+            <option value="">Default</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="name-asc">Name: A–Z</option>
+            <option value="name-desc">Name: Z–A</option>
+          </select>
+        </div>
+      </div>
+      <div id="searchInfo" class="hidden" style="background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:9px 14px;margin-bottom:12px;font-size:.82rem;color:var(--gray);display:flex;justify-content:space-between;align-items:center">
+        <span id="searchInfoTxt"></span>
+        <button onclick="clearFilters()" style="color:var(--primary);font-size:.78rem;font-weight:700">Clear</button>
+      </div>
+      <div id="productsList" class="listing-grid">
+        <div class="loading-state" style="grid-column:1/-1"><div class="spinner"></div></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-bottom" style="border:none;padding-top:0">
+      <span>&copy; 2025 ShopHub. All rights reserved.</span>
+      <a href="index.html" class="btn btn-outline btn-sm">← Back to Home</a>
+    </div>
+  </div>
+</footer>
+<script type="module" src="js/products.js"></script>
+<script>document.getElementById('hamburger').addEventListener('click',()=>document.getElementById('mobileMenu').classList.toggle('open'));</script>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Orders – ShopWave Admin</title>
+  <link rel="stylesheet" href="../css/admin.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+<div class="admin-layout">
+
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand"><i class="fas fa-bolt"></i> ShopWave <span>ADMIN</span></div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-title">Main</div>
+      <a href="index.html" class="sidebar-link"><i class="fas fa-chart-pie"></i> Dashboard</a>
+      <a href="products.html" class="sidebar-link"><i class="fas fa-box"></i> Products</a>
+      <a href="orders.html" class="sidebar-link active"><i class="fas fa-shopping-bag"></i> Orders</a>
+      <div class="sidebar-section-title" style="margin-top:.5rem">Store</div>
+      <a href="../index.html" class="sidebar-link" target="_blank"><i class="fas fa-store"></i> View Store</a>
+      <a href="hero.html" class="sidebar-link"><i class="fas fa-image"></i> Hero Banner</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="sidebar-avatar" id="adminAvatar">A</div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name" id="adminName">Admin</div>
+          <div class="sidebar-user-role">Administrator</div>
+        </div>
+      </div>
+      <button onclick="doLogout()" class="btn btn-outline" style="width:100%;justify-content:center;font-size:.82rem">
+        <i class="fas fa-sign-out-alt"></i> Logout
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="main-content">
+    <header class="topbar">
+      <button class="menu-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+      <span class="topbar-title">Order Management</span>
+      <div class="topbar-actions">
+        <button onclick="doLogout()" class="topbar-btn topbar-logout"><i class="fas fa-sign-out-alt"></i> Logout</button>
+      </div>
+    </header>
+
+    <div class="page-body">
+      <div id="pageAlert" class="hidden"></div>
+
+      <!-- Stats Row -->
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.5rem" id="orderStats">
+        <div class="stat-card">
+          <div class="stat-info"><div class="stat-label">All Orders</div><div class="stat-value" id="oTotal">—</div></div>
+          <div class="stat-icon blue"><i class="fas fa-list"></i></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-info"><div class="stat-label">Pending</div><div class="stat-value" id="oPending">—</div></div>
+          <div class="stat-icon orange"><i class="fas fa-clock"></i></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-info"><div class="stat-label">Shipped</div><div class="stat-value" id="oShipped">—</div></div>
+          <div class="stat-icon red"><i class="fas fa-truck"></i></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-info"><div class="stat-label">Delivered</div><div class="stat-value" id="oDelivered">—</div></div>
+          <div class="stat-icon green"><i class="fas fa-check-circle"></i></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3><i class="fas fa-shopping-bag"></i> All Orders</h3>
+          <span class="text-gray" id="ordersCount" style="font-size:.85rem"></span>
+        </div>
+
+        <div style="padding:1rem 1.5rem;border-bottom:1px solid #f1f5f9">
+          <div class="toolbar" style="margin:0">
+            <div class="toolbar-left">
+              <div class="search-input-wrap">
+                <i class="fas fa-search"></i>
+                <input type="text" class="search-input" id="orderSearch" placeholder="Search by customer / order ID..." oninput="filterOrders()" />
+              </div>
+              <select class="filter-select" id="statusFilter" onchange="filterOrders()">
+                <option value="">All Statuses</option>
+                <option value="Pending">Pending</option>
+                <option value="Processing">Processing</option>
+                <option value="Shipped">Shipped</option>
+                <option value="Delivered">Delivered</option>
+                <option value="Cancelled">Cancelled</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>Customer</th>
+                <th>Items</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="ordersTableBody">
+              <tr class="loading-row"><td colspan="7"><div class="spinner"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Order Detail Modal -->
+<div class="modal-overlay" id="orderModal">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <h3><i class="fas fa-receipt"></i> Order Details</h3>
+      <button class="modal-close" onclick="closeOrderModal()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body" id="orderModalBody">
+      <div class="spinner"></div>
+    </div>
+    <div class="modal-footer">
+      <button onclick="closeOrderModal()" class="btn btn-outline">Close</button>
+      <div style="display:flex;gap:.75rem;align-items:center">
+        <label style="font-size:.85rem;font-weight:600">Update Status:</label>
+        <select id="statusUpdateSelect" class="filter-select" style="min-width:160px">
+          <option value="Pending">Pending</option>
+          <option value="Processing">Processing</option>
+          <option value="Shipped">Shipped</option>
+          <option value="Delivered">Delivered</option>
+          <option value="Cancelled">Cancelled</option>
+        </select>
+        <button onclick="updateStatus()" class="btn btn-primary btn-sm" id="updateStatusBtn">
+          <i class="fas fa-save"></i> Update
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="js/admin-orders.js"></script>
+</body>
+</html>

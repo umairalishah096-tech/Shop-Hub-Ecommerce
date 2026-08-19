@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Admin Login – ShopHub</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+</head>
+<body>
+<section class="auth-pg">
+  <div class="auth-card">
+    <div class="auth-logo" style="flex-direction:column;gap:6px">
+      <div style="display:flex;align-items:center;gap:7px;font-size:1.3rem;font-weight:800;color:var(--dark)">
+        <div class="auth-logo-icon"><i class="fas fa-shopping-bag"></i></div> ShopHub
+      </div>
+      <span style="font-size:.7rem;background:var(--dark);color:#fff;padding:2px 10px;border-radius:999px;letter-spacing:.08em;font-weight:700">ADMIN</span>
+    </div>
+    <h1 class="auth-h1" style="margin-top:6px">Admin Sign In</h1>
+    <p class="auth-sub">Access the admin dashboard</p>
+
+    <div id="authMsg"></div>
+
+    <form id="loginForm">
+      <div class="auth-field">
+        <label>Email Address</label>
+        <input type="email" id="loginEmail" placeholder="admin@example.com" required/>
+      </div>
+      <div class="auth-field">
+        <label>Password</label>
+        <div class="pw-field">
+          <input type="password" id="loginPassword" placeholder="••••••••" required/>
+          <button type="button" class="pw-eye" onclick="togglePw('loginPassword',this)"><i class="fas fa-eye"></i></button>
+        </div>
+      </div>
+      <button type="submit" id="loginBtn" class="btn btn-dark" style="width:100%;justify-content:center;padding:11px;font-size:.9rem;margin-top:4px">
+        <i class="fas fa-sign-in-alt"></i> Sign In to Dashboard
+      </button>
+    </form>
+
+    <div class="auth-footer" style="margin-top:14px">
+      <a href="../index.html" style="color:var(--gray-lt);font-size:.8rem">← Back to Store</a>
+    </div>
+  </div>
+</section>
+
+<script type="module">
+  import { loginUser, onAuthChange } from '../js/auth.js';
+  onAuthChange(user => { if (user) location.href = 'index.html'; });
+
+  window.togglePw = (id,btn) => {
+    const inp=document.getElementById(id), h=inp.type==='password';
+    inp.type=h?'text':'password';
+    btn.innerHTML=`<i class="fas fa-eye${h?'-slash':''}"></i>`;
+  };
+
+  document.getElementById('loginForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const email = document.getElementById('loginEmail').value.trim();
+    const pass  = document.getElementById('loginPassword').value;
+    const btn   = document.getElementById('loginBtn');
+    const msg   = document.getElementById('authMsg');
+    msg.innerHTML='';
+    btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Signing in...';
+    btn.disabled=true;
+    try {
+      await loginUser(email,pass);
+      msg.className='auth-msg-ok';
+      msg.innerHTML='<i class="fas fa-check-circle"></i> Login successful!';
+      setTimeout(()=>location.href='index.html',800);
+    } catch(err) {
+      btn.innerHTML='<i class="fas fa-sign-in-alt"></i> Sign In to Dashboard';
+      btn.disabled=false;
+      const map={'auth/user-not-found':'No account found.','auth/wrong-password':'Incorrect password.','auth/invalid-credential':'Invalid email or password.','auth/invalid-email':'Invalid email.'};
+      msg.className='auth-msg-err';
+      msg.innerHTML=`<i class="fas fa-exclamation-circle"></i> ${map[err.code]||'Login failed. Try again.'}`;
+    }
+  });
+</script>
+</body>
+</html>

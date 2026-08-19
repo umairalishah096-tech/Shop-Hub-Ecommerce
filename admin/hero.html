@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hero Banner – ShopHub Admin</title>
+  <link rel="stylesheet" href="../css/admin.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Hero Editor Specific Styles ── */
+    .hero-editor-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+    }
+
+    /* Live Preview */
+    .hero-preview-wrap {
+      grid-column: 1 / -1;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .hero-preview-hdr {
+      padding: .9rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      font-size: .88rem; font-weight: 700;
+      display: flex; align-items: center;
+      justify-content: space-between;
+    }
+    .hero-preview-hdr span { display: flex; align-items: center; gap: .5rem; }
+    .live-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 0 3px rgba(34,197,94,.2);
+      animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+
+    .hero-preview-box {
+      padding: 1.25rem;
+      background: #f8f9fa;
+    }
+
+    /* Mini preview banner */
+    .mini-hero {
+      border-radius: 12px;
+      padding: 24px 28px 0;
+      display: flex; align-items: flex-end;
+      position: relative; overflow: hidden;
+      min-height: 180px;
+      transition: background .4s ease;
+    }
+    .mini-hero-content { flex: 1; padding-bottom: 24px; }
+    .mini-eyebrow {
+      font-size: .65rem; font-weight: 700; letter-spacing: .1em;
+      text-transform: uppercase; color: #7c6fe0; margin-bottom: 6px;
+    }
+    .mini-title {
+      font-size: 1.15rem; font-weight: 800; line-height: 1.25;
+      color: #1a1a2e; margin-bottom: 8px;
+    }
+    .mini-desc { font-size: .73rem; color: #555; margin-bottom: 14px; line-height: 1.6; }
+    .mini-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #1a1a2e; color: #fff;
+      padding: 8px 16px; border-radius: 7px;
+      font-size: .75rem; font-weight: 700;
+    }
+
+    .mini-products {
+      display: flex; align-items: flex-end;
+      gap: 0; height: 160px; flex-shrink: 0;
+    }
+    .mini-prod { display: flex; flex-direction: column; align-items: center; }
+    .mini-prod img {
+      object-fit: contain;
+      filter: drop-shadow(0 4px 10px rgba(80,60,180,.18));
+    }
+    .mini-prod-tall  img { width: 90px; height: 90px; }
+    .mini-prod-short img { width: 65px; height: 65px; }
+    .mini-prod-mid   img { width: 90px; height: 80px; transform: rotate(-12deg) translateX(4px); }
+    .mini-prod-tall  { margin-right: -12px; z-index: 1; }
+    .mini-prod-short { z-index: 3; }
+    .mini-prod-mid   { margin-left: -12px; z-index: 2; }
+
+    .mini-podium {
+      border-radius: 50% 50% 0 0 / 40% 40% 0 0;
+      background: rgba(255,255,255,.55);
+      width: 100%;
+    }
+    .mini-podium-tall  { height: 50px; width: 85px; }
+    .mini-podium-short { height: 36px; width: 65px; background: rgba(255,255,255,.65); }
+    .mini-podium-mid   { height: 44px; width: 85px; }
+
+    .mini-badge {
+      position: absolute; top: 14px; right: 14px;
+      border-radius: 50%; width: 52px; height: 52px;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      font-weight: 800; line-height: 1.15; color: #fff;
+      font-size: .85rem; transition: background .3s;
+      box-shadow: 0 3px 12px rgba(0,0,0,.2);
+    }
+    .mini-badge-top  { font-size: .42rem; opacity: .9; text-transform: uppercase; letter-spacing: .04em; }
+    .mini-badge-pct  { font-size: .92rem; }
+    .mini-badge-bot  { font-size: .42rem; opacity: .9; text-transform: uppercase; }
+
+    /* Form Sections */
+    .editor-section {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .editor-section-hdr {
+      padding: .9rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      font-size: .88rem; font-weight: 700;
+      display: flex; align-items: center; gap: .5rem;
+      background: #fafafa;
+    }
+    .editor-section-hdr i { color: var(--primary); }
+    .editor-section-body { padding: 1.25rem; }
+
+    /* Image Upload Cards */
+    .img-cards { display: grid; grid-template-columns: repeat(3,1fr); gap: .85rem; }
+    .img-card {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: border-color var(--transition);
+    }
+    .img-card:focus-within { border-color: var(--primary); }
+    .img-card-preview {
+      height: 100px; background: var(--light);
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden; position: relative;
+    }
+    .img-card-preview img {
+      width: 100%; height: 100%; object-fit: contain; padding: 8px;
+    }
+    .img-card-preview .img-placeholder {
+      font-size: 2rem; opacity: .3;
+    }
+    .img-card-label {
+      padding: 8px 10px;
+      border-top: 1px solid var(--border);
+      background: #fafafa;
+    }
+    .img-card-label span {
+      display: block; font-size: .7rem; font-weight: 700;
+      color: var(--gray); text-transform: uppercase;
+      letter-spacing: .05em; margin-bottom: 4px;
+    }
+    .img-card-label input {
+      width: 100%; padding: 5px 7px;
+      border: 1px solid var(--border); border-radius: 5px;
+      font-size: .75rem; outline: none;
+      transition: border-color var(--transition);
+    }
+    .img-card-label input:focus { border-color: var(--primary); }
+
+    /* Color pickers row */
+    .color-row {
+      display: grid; grid-template-columns: repeat(4,1fr);
+      gap: .75rem;
+    }
+    .color-field { display: flex; flex-direction: column; gap: 4px; }
+    .color-field label { font-size: .72rem; font-weight: 600; color: var(--gray); }
+    .color-field input[type="color"] {
+      width: 100%; height: 36px; border: 1.5px solid var(--border);
+      border-radius: var(--radius); cursor: pointer; padding: 2px 4px;
+      background: var(--white);
+    }
+    .color-field input[type="color"]:hover { border-color: var(--primary); }
+
+    /* Save bar */
+    .save-bar {
+      position: sticky; bottom: 0; z-index: 50;
+      background: var(--white);
+      border-top: 1px solid var(--border);
+      padding: 1rem 1.75rem;
+      display: flex; align-items: center;
+      justify-content: space-between; gap: 1rem;
+      box-shadow: 0 -4px 16px rgba(0,0,0,.06);
+      margin: 0 -1.75rem;
+    }
+    .save-bar-left { font-size: .85rem; color: var(--gray); display: flex; align-items: center; gap: .5rem; }
+    .save-bar-left i { color: var(--primary); }
+
+    @media (max-width: 900px) {
+      .hero-editor-grid { grid-template-columns: 1fr; }
+      .img-cards        { grid-template-columns: 1fr; }
+      .color-row        { grid-template-columns: 1fr 1fr; }
+    }
+
+    /* ── NEW: Upload + Size + Shape Controls ── */
+
+    /* Img card redesign */
+    .img-card {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      transition: border-color var(--transition);
+      background: var(--white);
+    }
+    .img-card:hover { border-color: var(--primary); }
+
+    .img-card-preview {
+      height: 110px;
+      background: #f3f4f6;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden; position: relative;
+    }
+    .img-card-preview img {
+      width: 100%; height: 100%; object-fit: contain; padding: 8px;
+      transition: border-radius .3s, transform .3s;
+    }
+
+    .img-card-body { padding: 10px 11px 12px; }
+    .img-card-tag  {
+      font-size: .7rem; font-weight: 700; color: var(--gray);
+      text-transform: uppercase; letter-spacing: .05em;
+      margin-bottom: 8px;
+    }
+
+    /* URL + Upload row */
+    .img-input-row {
+      display: flex; gap: 6px; align-items: center; margin-bottom: 6px;
+    }
+    .img-url-input {
+      flex: 1; padding: 6px 9px;
+      border: 1.5px solid var(--border); border-radius: var(--radius);
+      font-size: .78rem; outline: none;
+      transition: border-color var(--transition);
+    }
+    .img-url-input:focus { border-color: var(--primary); }
+
+    /* Upload from PC button */
+    .upload-btn {
+      flex-shrink: 0; cursor: pointer;
+      width: 32px; height: 32px;
+      background: var(--primary); color: #fff;
+      border-radius: var(--radius);
+      display: flex; align-items: center; justify-content: center;
+      font-size: .82rem; transition: var(--transition);
+    }
+    .upload-btn:hover { background: var(--primary-dk); }
+
+    /* Upload status text */
+    .upload-status {
+      font-size: .72rem; padding: 3px 0; margin-bottom: 4px;
+    }
+    .upload-status.uploading { color: var(--primary); }
+    .upload-status.done      { color: var(--green); }
+    .upload-status.error     { color: var(--red); }
+
+    /* Upload progress overlay on preview */
+    .upload-overlay {
+      position: absolute; inset: 0;
+      background: rgba(0,0,0,.55);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 5;
+    }
+    .upload-progress-ring {
+      position: relative; width: 54px; height: 54px;
+    }
+    .upload-progress-ring svg {
+      width: 100%; height: 100%; transform: rotate(-90deg);
+    }
+    .upload-progress-ring span {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .72rem; font-weight: 700; color: #fff;
+    }
+
+    /* Size + Shape controls bar */
+    .img-controls {
+      display: flex; align-items: center;
+      gap: 8px; margin-top: 8px;
+      padding-top: 8px; border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .ctrl-label {
+      font-size: .68rem; font-weight: 700; color: var(--gray);
+      text-transform: uppercase; letter-spacing: .05em;
+      white-space: nowrap;
+    }
+
+    /* Size buttons S / M / L */
+    .size-btns { display: flex; gap: 3px; }
+    .size-btn {
+      width: 26px; height: 26px;
+      border: 1.5px solid var(--border);
+      border-radius: 6px; background: var(--white);
+      font-size: .72rem; font-weight: 700; color: var(--gray);
+      transition: var(--transition); cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .size-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .size-btn.active {
+      background: var(--primary); border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* Shape buttons */
+    .shape-btns { display: flex; gap: 3px; }
+    .shape-btn {
+      width: 26px; height: 26px;
+      border: 1.5px solid var(--border);
+      border-radius: 6px; background: var(--white);
+      transition: var(--transition); cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      padding: 4px;
+    }
+    .shape-btn:hover { border-color: var(--primary); }
+    .shape-btn.active { border-color: var(--primary); background: var(--primary-lt); }
+
+    /* Shape icons inside buttons */
+    .shape-icon {
+      display: block; width: 14px; height: 14px;
+      background: var(--gray); transition: border-radius .2s;
+    }
+    .shape-btn.active .shape-icon,
+    .shape-btn:hover  .shape-icon { background: var(--primary); }
+    .shape-normal  { border-radius: 2px; }
+    .shape-rounded { border-radius: 5px; }
+    .shape-circle  { border-radius: 50%; }
+  </style>
+</head>
+<body>
+<div class="admin-layout">
+
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand"><i class="fas fa-bolt"></i> ShopHub <span>ADMIN</span></div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-title">Main</div>
+      <a href="index.html"    class="sidebar-link"><i class="fas fa-chart-pie"></i> Dashboard</a>
+      <a href="products.html" class="sidebar-link"><i class="fas fa-box"></i> Products</a>
+      <a href="orders.html"   class="sidebar-link"><i class="fas fa-shopping-bag"></i> Orders</a>
+      <div class="sidebar-section-title" style="margin-top:.5rem">Store</div>
+      <a href="../index.html" class="sidebar-link" target="_blank"><i class="fas fa-store"></i> View Store</a>
+      <a href="hero.html"     class="sidebar-link active"><i class="fas fa-image"></i> Hero Banner</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="sidebar-avatar" id="adminAvatar">A</div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name" id="adminName">Admin</div>
+          <div class="sidebar-user-role">Administrator</div>
+        </div>
+      </div>
+      <button onclick="doLogout()" class="btn btn-outline"
+        style="width:100%;justify-content:center;font-size:.82rem">
+        <i class="fas fa-sign-out-alt"></i> Logout
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="main-content">
+
+    <!-- Top Bar -->
+    <header class="topbar">
+      <button class="menu-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+      <span class="topbar-title">Hero Banner Editor</span>
+      <div class="topbar-actions">
+        <a href="../index.html" target="_blank" class="topbar-btn">
+          <i class="fas fa-external-link-alt"></i> Preview Store
+        </a>
+        <button onclick="doLogout()" class="topbar-btn topbar-logout">
+          <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+      </div>
+    </header>
+
+    <div class="page-body">
+      <!-- Alert -->
+      <div id="pageAlert" class="hidden"></div>
+
+      <div class="hero-editor-grid">
+
+        <!-- ══ LIVE PREVIEW ══ -->
+        <div class="hero-preview-wrap">
+          <div class="hero-preview-hdr">
+            <span><span class="live-dot"></span> Live Preview</span>
+            <span style="font-size:.78rem;color:var(--gray)">Updates as you type</span>
+          </div>
+          <div class="hero-preview-box">
+            <div class="mini-hero" id="miniHero">
+              <div class="mini-hero-content">
+                <div class="mini-eyebrow"  id="prevEyebrow">New Collection</div>
+                <div class="mini-title"    id="prevTitle">Discover the Best<br>Products for You</div>
+                <div class="mini-desc"     id="prevDesc">Premium quality, best prices &amp; exclusive offers.</div>
+                <div class="mini-btn">
+                  <span id="prevBtnText">Shop Now</span>
+                  <i class="fas fa-arrow-right" style="font-size:.7rem"></i>
+                </div>
+              </div>
+
+              <div class="mini-products">
+                <div class="mini-prod mini-prod-tall">
+                  <img id="prevImg1"
+                    src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=220&q=80"
+                    alt="Product 1" onerror="this.style.display='none'" />
+                  <div class="mini-podium mini-podium-tall"></div>
+                </div>
+                <div class="mini-prod mini-prod-short">
+                  <img id="prevImg2"
+                    src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=160&q=80"
+                    alt="Product 2" onerror="this.style.display='none'" />
+                  <div class="mini-podium mini-podium-short"></div>
+                </div>
+                <div class="mini-prod mini-prod-mid">
+                  <img id="prevImg3"
+                    src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=220&q=80"
+                    alt="Product 3" onerror="this.style.display='none'" />
+                  <div class="mini-podium mini-podium-mid"></div>
+                </div>
+              </div>
+
+              <div class="mini-badge" id="prevBadge">
+                <span class="mini-badge-top" id="prevBadgeTop">UP TO</span>
+                <span class="mini-badge-pct" id="prevBadgePct">40%</span>
+                <span class="mini-badge-bot" id="prevBadgeBot">OFF</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ TEXT CONTENT ══ -->
+        <div class="editor-section">
+          <div class="editor-section-hdr">
+            <i class="fas fa-font"></i> Text Content
+          </div>
+          <div class="editor-section-body">
+            <div class="form-group mb-2">
+              <label>Eyebrow Text <span style="font-size:.72rem;color:var(--gray)">(small label above title)</span></label>
+              <input type="text" class="form-control" id="fEyebrow"
+                placeholder="e.g. New Collection" oninput="liveUpdate()" />
+            </div>
+            <div class="form-group mb-2">
+              <label>Hero Title <span style="font-size:.72rem;color:var(--gray)">(use \n for line break)</span></label>
+              <textarea class="form-control" id="fTitle" rows="2"
+                placeholder="e.g. Discover the Best\nProducts for You"
+                oninput="liveUpdate()"></textarea>
+            </div>
+            <div class="form-group mb-2">
+              <label>Subtitle / Description</label>
+              <textarea class="form-control" id="fSubtitle" rows="2"
+                placeholder="e.g. Premium quality, best prices..."
+                oninput="liveUpdate()"></textarea>
+            </div>
+            <div class="form-group">
+              <label>Button Text</label>
+              <input type="text" class="form-control" id="fBtnText"
+                placeholder="e.g. Shop Now" oninput="liveUpdate()" />
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ BADGE ══ -->
+        <div class="editor-section">
+          <div class="editor-section-hdr">
+            <i class="fas fa-tag"></i> Discount Badge
+          </div>
+          <div class="editor-section-body">
+            <div class="form-row mb-2">
+              <div class="form-group">
+                <label>Top Text</label>
+                <input type="text" class="form-control" id="fBadgeTop"
+                  placeholder="UP TO" oninput="liveUpdate()" />
+              </div>
+              <div class="form-group">
+                <label>Percentage</label>
+                <input type="text" class="form-control" id="fBadgePct"
+                  placeholder="40%" oninput="liveUpdate()" />
+              </div>
+            </div>
+            <div class="form-group mb-2">
+              <label>Bottom Text</label>
+              <input type="text" class="form-control" id="fBadgeBot"
+                placeholder="OFF" oninput="liveUpdate()" />
+            </div>
+            <div class="form-group">
+              <label>Badge Color</label>
+              <div style="display:flex;align-items:center;gap:.75rem">
+                <input type="color" id="fBadgeColor" value="#6c5ce7"
+                  oninput="liveUpdate()"
+                  style="width:60px;height:36px;border:1.5px solid var(--border);
+                         border-radius:var(--radius);cursor:pointer;padding:2px 4px" />
+                <input type="text" class="form-control" id="fBadgeColorHex"
+                  placeholder="#6c5ce7"
+                  oninput="syncColorFromHex()"
+                  style="flex:1" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ BACKGROUND ══ -->
+        <div class="editor-section">
+          <div class="editor-section-hdr">
+            <i class="fas fa-palette"></i> Background Gradient
+          </div>
+          <div class="editor-section-body">
+            <p style="font-size:.78rem;color:var(--gray);margin-bottom:1rem">
+              The banner uses a 3-stop gradient. Pick each color stop:
+            </p>
+            <div class="color-row">
+              <div class="color-field">
+                <label>Start (left)</label>
+                <input type="color" id="fBgFrom" value="#ece8ff" oninput="liveUpdate()" />
+                <input type="text"  id="fBgFromHex" class="form-control"
+                  style="margin-top:4px;font-size:.75rem" placeholder="#ece8ff"
+                  oninput="syncBgFromHex()" />
+              </div>
+              <div class="color-field">
+                <label>Middle</label>
+                <input type="color" id="fBgMid" value="#ddd6ff" oninput="liveUpdate()" />
+                <input type="text"  id="fBgMidHex" class="form-control"
+                  style="margin-top:4px;font-size:.75rem" placeholder="#ddd6ff"
+                  oninput="syncBgMidHex()" />
+              </div>
+              <div class="color-field">
+                <label>End (right)</label>
+                <input type="color" id="fBgTo" value="#cec5ff" oninput="liveUpdate()" />
+                <input type="text"  id="fBgToHex" class="form-control"
+                  style="margin-top:4px;font-size:.75rem" placeholder="#cec5ff"
+                  oninput="syncBgToHex()" />
+              </div>
+              <div class="color-field">
+                <label>Preview</label>
+                <div id="gradientPreview"
+                  style="height:36px;border-radius:var(--radius);border:1.5px solid var(--border);
+                         background:linear-gradient(108deg,#ece8ff,#ddd6ff,#cec5ff);
+                         margin-top:0;transition:background .3s"></div>
+              </div>
+            </div>
+
+            <!-- Quick presets -->
+            <div style="margin-top:1rem">
+              <div style="font-size:.72rem;font-weight:700;color:var(--gray);
+                          text-transform:uppercase;letter-spacing:.06em;margin-bottom:.6rem">
+                Quick Presets
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:.5rem">
+                <button onclick="applyPreset('#ece8ff','#ddd6ff','#cec5ff')"
+                  class="btn btn-outline btn-sm">💜 Purple</button>
+                <button onclick="applyPreset('#fff4ee','#ffe8d9','#ffd5be')"
+                  class="btn btn-outline btn-sm">🟠 Orange</button>
+                <button onclick="applyPreset('#e8f4ff','#d4e8ff','#bdd9ff')"
+                  class="btn btn-outline btn-sm">🔵 Blue</button>
+                <button onclick="applyPreset('#e8fff4','#d4ffe8','#b8ffd8')"
+                  class="btn btn-outline btn-sm">🟢 Green</button>
+                <button onclick="applyPreset('#fff8e8','#fff0cc','#ffe8aa')"
+                  class="btn btn-outline btn-sm">🟡 Yellow</button>
+                <button onclick="applyPreset('#ffe8f0','#ffd4e4','#ffbbd5')"
+                  class="btn btn-outline btn-sm">🩷 Pink</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ PRODUCT IMAGES ══ -->
+        <div class="editor-section" style="grid-column:1/-1">
+          <div class="editor-section-hdr">
+            <i class="fas fa-images"></i> Product Images on Podiums
+          </div>
+          <div class="editor-section-body">
+
+            <!-- 3 Image Cards -->
+            <div class="img-cards">
+
+              <!-- ── IMAGE 1 ── -->
+              <div class="img-card" id="imgCard1">
+                <!-- Preview -->
+                <div class="img-card-preview" id="imgPreviewBox1">
+                  <img id="previewCard1"
+                    src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=220&q=80"
+                    alt="Product 1" />
+                  <div class="img-placeholder hidden">🖼️</div>
+                  <!-- Upload progress overlay -->
+                  <div class="upload-overlay hidden" id="uploadOverlay1">
+                    <div class="upload-progress-ring">
+                      <svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="#fff3" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="#ff6b2b" stroke-width="3" stroke-dasharray="0 100" id="ring1" stroke-linecap="round"/></svg>
+                      <span id="pct1">0%</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="img-card-body">
+                  <div class="img-card-tag">🎧 Product 1 — Left Podium</div>
+
+                  <!-- URL input -->
+                  <div class="img-input-row">
+                    <input type="url" id="fImg1" class="img-url-input"
+                      placeholder="Paste image URL or upload from PC..."
+                      oninput="updateImgPreview(1)" />
+                    <!-- PC Upload button -->
+                    <label class="upload-btn" title="Upload from PC">
+                      <i class="fas fa-upload"></i>
+                      <input type="file" id="fileInput1" accept="image/*"
+                        style="display:none" onchange="handleUpload(1,this)" />
+                    </label>
+                  </div>
+                  <div class="upload-status hidden" id="uploadStatus1"></div>
+
+                  <!-- Size Controls -->
+                  <div class="img-controls">
+                    <div class="ctrl-label"><i class="fas fa-expand-alt"></i> Size</div>
+                    <div class="size-btns" id="sizeBtns1">
+                      <button class="size-btn" data-size="small"  onclick="setSize(1,'small')">S</button>
+                      <button class="size-btn active" data-size="medium" onclick="setSize(1,'medium')">M</button>
+                      <button class="size-btn" data-size="large"  onclick="setSize(1,'large')">L</button>
+                    </div>
+
+                    <div class="ctrl-label"><i class="fas fa-shapes"></i> Shape</div>
+                    <div class="shape-btns" id="shapeBtns1">
+                      <button class="shape-btn active" data-shape="normal" onclick="setShape(1,'normal')" title="Normal">
+                        <span class="shape-icon shape-normal"></span>
+                      </button>
+                      <button class="shape-btn" data-shape="rounded" onclick="setShape(1,'rounded')" title="Rounded">
+                        <span class="shape-icon shape-rounded"></span>
+                      </button>
+                      <button class="shape-btn" data-shape="circle" onclick="setShape(1,'circle')" title="Circle">
+                        <span class="shape-icon shape-circle"></span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ── IMAGE 2 ── -->
+              <div class="img-card" id="imgCard2">
+                <div class="img-card-preview" id="imgPreviewBox2">
+                  <img id="previewCard2"
+                    src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=160&q=80"
+                    alt="Product 2" />
+                  <div class="img-placeholder hidden">🖼️</div>
+                  <div class="upload-overlay hidden" id="uploadOverlay2">
+                    <div class="upload-progress-ring">
+                      <svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="#fff3" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="#ff6b2b" stroke-width="3" stroke-dasharray="0 100" id="ring2" stroke-linecap="round"/></svg>
+                      <span id="pct2">0%</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="img-card-body">
+                  <div class="img-card-tag">⌚ Product 2 — Center Podium</div>
+                  <div class="img-input-row">
+                    <input type="url" id="fImg2" class="img-url-input"
+                      placeholder="Paste image URL or upload from PC..."
+                      oninput="updateImgPreview(2)" />
+                    <label class="upload-btn" title="Upload from PC">
+                      <i class="fas fa-upload"></i>
+                      <input type="file" id="fileInput2" accept="image/*"
+                        style="display:none" onchange="handleUpload(2,this)" />
+                    </label>
+                  </div>
+                  <div class="upload-status hidden" id="uploadStatus2"></div>
+                  <div class="img-controls">
+                    <div class="ctrl-label"><i class="fas fa-expand-alt"></i> Size</div>
+                    <div class="size-btns" id="sizeBtns2">
+                      <button class="size-btn" data-size="small"  onclick="setSize(2,'small')">S</button>
+                      <button class="size-btn active" data-size="medium" onclick="setSize(2,'medium')">M</button>
+                      <button class="size-btn" data-size="large"  onclick="setSize(2,'large')">L</button>
+                    </div>
+                    <div class="ctrl-label"><i class="fas fa-shapes"></i> Shape</div>
+                    <div class="shape-btns" id="shapeBtns2">
+                      <button class="shape-btn active" data-shape="normal"  onclick="setShape(2,'normal')"  title="Normal"><span class="shape-icon shape-normal"></span></button>
+                      <button class="shape-btn"        data-shape="rounded" onclick="setShape(2,'rounded')" title="Rounded"><span class="shape-icon shape-rounded"></span></button>
+                      <button class="shape-btn"        data-shape="circle"  onclick="setShape(2,'circle')"  title="Circle"><span class="shape-icon shape-circle"></span></button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ── IMAGE 3 ── -->
+              <div class="img-card" id="imgCard3">
+                <div class="img-card-preview" id="imgPreviewBox3">
+                  <img id="previewCard3"
+                    src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=220&q=80"
+                    alt="Product 3" />
+                  <div class="img-placeholder hidden">🖼️</div>
+                  <div class="upload-overlay hidden" id="uploadOverlay3">
+                    <div class="upload-progress-ring">
+                      <svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="#fff3" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="#ff6b2b" stroke-width="3" stroke-dasharray="0 100" id="ring3" stroke-linecap="round"/></svg>
+                      <span id="pct3">0%</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="img-card-body">
+                  <div class="img-card-tag">👟 Product 3 — Right Podium</div>
+                  <div class="img-input-row">
+                    <input type="url" id="fImg3" class="img-url-input"
+                      placeholder="Paste image URL or upload from PC..."
+                      oninput="updateImgPreview(3)" />
+                    <label class="upload-btn" title="Upload from PC">
+                      <i class="fas fa-upload"></i>
+                      <input type="file" id="fileInput3" accept="image/*"
+                        style="display:none" onchange="handleUpload(3,this)" />
+                    </label>
+                  </div>
+                  <div class="upload-status hidden" id="uploadStatus3"></div>
+                  <div class="img-controls">
+                    <div class="ctrl-label"><i class="fas fa-expand-alt"></i> Size</div>
+                    <div class="size-btns" id="sizeBtns3">
+                      <button class="size-btn" data-size="small"  onclick="setSize(3,'small')">S</button>
+                      <button class="size-btn active" data-size="medium" onclick="setSize(3,'medium')">M</button>
+                      <button class="size-btn" data-size="large"  onclick="setSize(3,'large')">L</button>
+                    </div>
+                    <div class="ctrl-label"><i class="fas fa-shapes"></i> Shape</div>
+                    <div class="shape-btns" id="shapeBtns3">
+                      <button class="shape-btn active" data-shape="normal"  onclick="setShape(3,'normal')"  title="Normal"><span class="shape-icon shape-normal"></span></button>
+                      <button class="shape-btn"        data-shape="rounded" onclick="setShape(3,'rounded')" title="Rounded"><span class="shape-icon shape-rounded"></span></button>
+                      <button class="shape-btn"        data-shape="circle"  onclick="setShape(3,'circle')"  title="Circle"><span class="shape-icon shape-circle"></span></button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div><!-- /img-cards -->
+
+            <!-- Quick Suggestions -->
+            <div style="margin-top:1rem;background:#f8fafc;border:1px solid var(--border);border-radius:var(--radius);padding:.9rem 1rem">
+              <div style="font-size:.72rem;font-weight:700;color:var(--gray);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.6rem">
+                <i class="fas fa-lightbulb" style="color:var(--primary)"></i> Quick Image Suggestions
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:.4rem">
+                <button onclick="setImg(1,'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=220&q=80')" class="btn btn-outline btn-sm">🎧 Headphones</button>
+                <button onclick="setImg(1,'https://images.unsplash.com/photo-1484704849700-f032a568e944?w=220&q=80')" class="btn btn-outline btn-sm">🎧 Headphones 2</button>
+                <button onclick="setImg(2,'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=160&q=80')" class="btn btn-outline btn-sm">⌚ Watch</button>
+                <button onclick="setImg(2,'https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=160&q=80')" class="btn btn-outline btn-sm">⌚ Watch 2</button>
+                <button onclick="setImg(3,'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=220&q=80')" class="btn btn-outline btn-sm">👟 Sneaker</button>
+                <button onclick="setImg(3,'https://images.unsplash.com/photo-1491553895911-0055eca6402d?w=220&q=80')" class="btn btn-outline btn-sm">👟 Sneaker 2</button>
+                <button onclick="setImg(1,'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=220&q=80')" class="btn btn-outline btn-sm">💻 Laptop</button>
+                <button onclick="setImg(2,'https://images.unsplash.com/photo-1585790050230-5dd28404ccb9?w=160&q=80')" class="btn btn-outline btn-sm">📱 iPad</button>
+                <button onclick="setImg(3,'https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=220&q=80')" class="btn btn-outline btn-sm">🕶️ Sunglasses</button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div><!-- /hero-editor-grid -->
+
+      <!-- ══ SAVE BAR ══ -->
+      <div class="save-bar">
+        <div class="save-bar-left">
+          <i class="fas fa-info-circle"></i>
+          Changes save to Firestore and reflect on homepage instantly.
+        </div>
+        <div style="display:flex;gap:.75rem;align-items:center">
+          <button onclick="resetDefaults()" class="btn btn-outline">
+            <i class="fas fa-undo"></i> Reset Defaults
+          </button>
+          <button onclick="saveHero()" class="btn btn-primary" id="saveBtn">
+            <i class="fas fa-save"></i> Save &amp; Publish
+          </button>
+        </div>
+      </div>
+
+    </div><!-- /page-body -->
+  </div><!-- /main-content -->
+</div><!-- /admin-layout -->
+
+<script type="module" src="js/admin-hero.js"></script>
+</body>
+</html>

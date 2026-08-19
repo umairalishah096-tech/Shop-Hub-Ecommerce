@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Product – ShopHub</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+</head>
+<body>
+<nav class="navbar">
+  <div class="container navbar-inner">
+    <a href="index.html" class="nav-logo"><div class="nav-logo-icon"><i class="fas fa-shopping-bag"></i></div>ShopHub</a>
+    <div class="nav-categories" onclick="location.href='products.html'"><i class="fas fa-bars"></i> All Categories <i class="fas fa-chevron-down" style="font-size:.65rem"></i></div>
+    <div class="nav-search-wrap"><input type="text" id="navSearch" placeholder="Search for products..."/><button class="nav-search-btn" onclick="doNavSearch()"><i class="fas fa-search"></i></button></div>
+    <div class="nav-right">
+      <a href="#" class="nav-btn"><i class="far fa-heart"></i><span class="nav-btn-label">Wishlist</span></a>
+      <a href="cart.html" class="nav-btn"><i class="fas fa-shopping-cart"></i><span class="nav-btn-label">Cart</span><span class="cart-count" id="cartBadge" style="display:none">0</span></a>
+      <div id="authNav"><a href="login.html" class="nav-btn"><i class="far fa-user"></i><span class="nav-btn-label">Login</span></a></div>
+    </div>
+    <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+  </div>
+  <div class="mobile-menu" id="mobileMenu"><a href="index.html">Home</a><a href="products.html">Products</a><a href="cart.html">Cart</a></div>
+</nav>
+
+<div class="page-hero" style="padding:14px 0">
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="index.html">Home</a><i class="fas fa-chevron-right" style="font-size:.6rem"></i>
+      <a href="products.html">Products</a><i class="fas fa-chevron-right" style="font-size:.6rem"></i>
+      <span id="breadcrumbTitle">Product</span>
+    </div>
+  </div>
+</div>
+
+<section class="detail-wrap">
+  <div class="container">
+    <div id="productDetailContent">
+      <div class="loading-state"><div class="spinner"></div><p style="margin-top:6px">Loading product...</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- Related Products -->
+<div style="background:#fff;border-top:1px solid var(--border);padding:28px 0">
+  <div class="container">
+    <div class="sec-hdr">
+      <div class="sec-hdr-left"><h2>Related Products</h2></div>
+      <a href="products.html" class="view-all-link">View All <i class="fas fa-arrow-right"></i></a>
+    </div>
+    <div id="relatedProducts" class="p-grid p-grid-4">
+      <div class="loading-state" style="grid-column:1/-1"><div class="spinner"></div></div>
+    </div>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-bottom" style="border:none;padding-top:0">
+      <span>&copy; 2025 ShopHub. All rights reserved.</span>
+      <a href="products.html" class="btn btn-outline btn-sm">← Back to Products</a>
+    </div>
+  </div>
+</footer>
+<script type="module" src="js/product-detail.js"></script>
+<script>document.getElementById('hamburger').addEventListener('click',()=>document.getElementById('mobileMenu').classList.toggle('open'));</script>
+</body>
+</html>
